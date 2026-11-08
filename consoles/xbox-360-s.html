@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mic64 — Era II Slim</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --fg:#f1f6fb; --dim:#8fa2b2; --accent:#9bd1ff; --bg:#060a0d; }
+*{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;font-family:'Rajdhani',sans-serif;color:var(--fg);background:#000}
+.app{position:fixed;inset:0;background:radial-gradient(1000px 600px at 50% 0%,#15232c,#040708 60%,#000)}
+#boot{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#000}
+.panels{position:relative;display:grid;grid-template-columns:repeat(4,70px);gap:4px}
+.panels div{height:120px;background:linear-gradient(180deg,#9bd1ff,#1f6fa5);box-shadow:0 0 20px rgba(155,209,255,.4);transform:translateY(240px) scaleY(.2);opacity:0;animation:pf 1.2s cubic-bezier(.3,.9,.4,1.2) forwards}
+.panels div:nth-child(1){animation-delay:.1s;background:linear-gradient(180deg,#e74c3c,#8b0000)}
+.panels div:nth-child(2){animation-delay:.25s;background:linear-gradient(180deg,#f1c40f,#7a5c00)}
+.panels div:nth-child(3){animation-delay:.4s;background:linear-gradient(180deg,#27ae60,#114420)}
+.panels div:nth-child(4){animation-delay:.55s;background:linear-gradient(180deg,#9bd1ff,#1f6fa5)}
+@keyframes pf{to{transform:translateY(0) scaleY(1);opacity:1}}
+.boot-word{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font-family:'Orbitron';font-weight:900;letter-spacing:10px;font-size:28px;color:var(--accent);text-shadow:0 0 20px rgba(155,209,255,.5);opacity:0;animation:fi .9s 1.5s forwards}
+.sub{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:6px;color:var(--dim);opacity:0;animation:fi .9s 1.9s forwards}
+@keyframes fi{to{opacity:1}}
+#dash{position:absolute;inset:0;padding:22px 32px;display:grid;grid-template-rows:auto 1fr auto;gap:16px;opacity:0;pointer-events:none;transition:opacity .8s}
+#dash.on{opacity:1;pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.back{background:transparent;color:var(--fg);border:1px solid rgba(155,209,255,.3);border-radius:999px;padding:8px 14px;font-family:'Orbitron';letter-spacing:2px;font-size:11px;cursor:pointer}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.title{font-family:'Orbitron';letter-spacing:5px;color:var(--accent);text-shadow:0 0 20px rgba(155,209,255,.4);font-size:14px}
+.clock{color:var(--dim);font-family:'Orbitron';letter-spacing:3px;font-size:13px}
+.metro{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));grid-auto-rows:120px;gap:12px;overflow:auto;padding:4px}
+.mt{border-radius:8px;padding:14px;cursor:pointer;color:#fff;font-family:'Rajdhani';font-weight:700;letter-spacing:2px;display:grid;grid-template-rows:1fr auto;transition:all .25s;border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+.mt:hover{transform:scale(1.03);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.mt b{font-family:'Orbitron';font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.95)}
+.mt span{font-size:12px;opacity:.9}
+.mt::after{content:"";position:absolute;inset:0;background:radial-gradient(200px 100px at 100% 100%,rgba(255,255,255,.15),transparent 60%);pointer-events:none}
+.c-red{background:linear-gradient(135deg,#c94f3a,#7c1f10)}
+.c-green{background:linear-gradient(135deg,#2e9e5a,#155028)}
+.c-blue{background:linear-gradient(135deg,#2680c7,#0a3b6b)}
+.c-yellow{background:linear-gradient(135deg,#d6a614,#6b4b00)}
+.c-purple{background:linear-gradient(135deg,#8e59c4,#3a1d60)}
+.c-slate{background:linear-gradient(135deg,#4e5a66,#1a2127)}
+.dock{display:flex;justify-content:center;gap:8px;color:var(--dim);font-family:'Orbitron';letter-spacing:3px;font-size:11px;padding-top:6px;border-top:1px solid rgba(155,209,255,.08)}
+.chip{padding:6px 12px;border-radius:999px;border:1px solid rgba(155,209,255,.15);cursor:pointer;transition:.2s}
+.chip:hover{color:var(--accent);border-color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;backdrop-filter:blur(8px);z-index:50}
+.modal.hidden{display:none}
+.mc{width:min(620px,94vw);max-height:84vh;overflow:auto;background:#0b141a;border:1px solid rgba(155,209,255,.2);border-radius:14px;padding:0 0 18px}
+.mc header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid rgba(155,209,255,.1)}
+.mc h3{margin:0;font-family:'Orbitron';letter-spacing:3px;font-size:14px;color:var(--accent)}
+.mc .b{padding:14px 18px}
+.close{background:transparent;border:0;color:var(--fg);font-size:20px;cursor:pointer}
+.rom-drop{padding:16px;text-align:center;cursor:pointer;border:1.5px dashed rgba(155,209,255,.35);border-radius:10px;color:var(--dim)}
+.rom-drop:hover,.rom-drop.hot{border-color:var(--accent);color:var(--accent);background:rgba(155,209,255,.05)}
+.emu{background:#000;border:1px solid rgba(155,209,255,.3);border-radius:10px;min-height:200px;display:grid;place-items:center;font-family:'Orbitron';color:var(--accent);padding:18px;margin-top:10px;position:relative;overflow:hidden;text-align:center}
+.btn{background:transparent;color:var(--fg);border:1px solid rgba(155,209,255,.3);border-radius:999px;padding:6px 12px;cursor:pointer;font-family:'Orbitron';font-size:11px;letter-spacing:2px}
+.btn:hover{color:var(--accent);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="boot">
+  <div class="panels"><div></div><div></div><div></div><div></div></div>
+  <div class="boot-word">MIC64</div>
+  <div class="sub">ERA II &middot; SLIM METRO</div>
+</div>
+<div id="dash">
+  <header class="top">
+    <button class="back" onclick="window.location.href='../index.html'">&larr; POWER OFF</button>
+    <div class="title">ERA II &middot; METRO HOME</div>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+  <section class="metro">
+    <div class="mt c-green" style="grid-column:span 2" onclick="openRom()"><b>MY GAMES</b><span>Drop a ROM · simulated boot</span></div>
+    <div class="mt c-blue" onclick="app('store')"><b>STORE</b><span>Browse</span></div>
+    <div class="mt c-red" onclick="app('social')"><b>FRIENDS</b><span>3 online</span></div>
+    <div class="mt c-yellow" onclick="app('media')"><b>MEDIA</b><span>Music &middot; Video</span></div>
+    <div class="mt c-purple" onclick="app('kinect')"><b>MOTION</b><span>Gesture sim</span></div>
+    <div class="mt c-slate" onclick="app('settings')"><b>SETTINGS</b><span>System</span></div>
+  </section>
+  <nav class="dock">
+    <div class="chip active">HOME</div>
+    <div class="chip" onclick="openRom()">GAMES</div>
+    <div class="chip" onclick="app('store')">STORE</div>
+    <div class="chip" onclick="app('settings')">SETTINGS</div>
+  </nav>
+</div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)close_()">
+  <div class="mc">
+    <header><h3 id="m-t">—</h3><button class="close" onclick="close_()">&times;</button></header>
+    <div class="b" id="m-b"></div>
+  </div>
+</div>
+</div>
+<script>
+const Audio=(function(){let c=null,m=null,en=true,v=.7;function i(){if(c)return;try{const C=window.AudioContext||window.webkitAudioContext;c=new C();m=c.createGain();m.gain.value=v;m.connect(c.destination)}catch(e){}}function u(){i();if(c&&c.state==='suspended')c.resume()}function tn(o){if(!en)return;i();if(!c)return;const t=c.currentTime,os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.freq,t);if(o.slide)os.frequency.exponentialRampToValueAtTime(Math.max(1,o.freq+o.slide),t+o.dur);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.peak||.25,t+.005);g.gain.linearRampToValueAtTime(0,t+o.dur+.05);os.connect(g);g.connect(m);os.start(t);os.stop(t+o.dur+.1)}window.addEventListener('pointerdown',u,{once:true});window.addEventListener('keydown',u,{once:true});return{hover:()=>tn({freq:900,dur:.03,peak:.05}),select:()=>{tn({type:'triangle',freq:420,dur:.08,peak:.2,slide:600});setTimeout(()=>tn({freq:1200,dur:.12,peak:.16}),60)},back:()=>tn({type:'triangle',freq:480,dur:.09,peak:.2,slide:-220}),confirm:()=>{tn({freq:620,dur:.08,peak:.2});setTimeout(()=>tn({freq:940,dur:.1,peak:.2}),70)},boom:()=>{i();if(!c)return;const t=c.currentTime,o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.6);const g=c.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(m);o.start(t);o.stop(t+.7)},setVol:x=>{v=x;if(m)m.gain.value=x},setEnabled:b=>{en=b}}})();
+document.querySelectorAll('.mt').forEach(e=>e.addEventListener('mouseenter',()=>Audio.hover()));
+setTimeout(()=>Audio.boom(),500);
+setTimeout(()=>{const b=document.getElementById('boot');b.style.transition='opacity .9s';b.style.opacity='0';document.getElementById('dash').classList.add('on');Audio.confirm();setTimeout(()=>b.remove(),900)},2600);
+function tc(){const d=new Date();document.getElementById('clock').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+setInterval(tc,1000);tc();
+function openModal(t,b){document.getElementById('m-t').textContent=t;document.getElementById('m-b').innerHTML=b;document.getElementById('modal').classList.remove('hidden');Audio.select()}
+function close_(){document.getElementById('modal').classList.add('hidden');Audio.back()}
+window.close_=close_;
+function openRom(){
+  openModal('MY GAMES',`<p style="color:var(--dim);margin-top:0">Drop ROM files to simulate a boot screen. Nothing is emulated, nothing leaves the page.</p>
+    <div class="rom-drop" id="rd"><input type="file" hidden id="ri" multiple><div><b>Drop files</b> or click</div></div>
+    <ul id="rl" style="list-style:none;padding:0;margin:14px 0 0"></ul>
+    <div class="emu" id="emu"><div><div style="font-size:20px;letter-spacing:5px">STANDBY</div><div style="color:var(--dim);font-size:11px;letter-spacing:2px;margin-top:6px">Select a title to simulate its boot.</div></div></div>`);
+  const rd=document.getElementById('rd'),ri=document.getElementById('ri'),rl=document.getElementById('rl');
+  rd.onclick=()=>ri.click();
+  rd.ondragover=e=>{e.preventDefault();rd.classList.add('hot')};
+  rd.ondragleave=()=>rd.classList.remove('hot');
+  rd.ondrop=e=>{e.preventDefault();rd.classList.remove('hot');for(const f of e.dataTransfer.files)addR(f,rl)};
+  ri.onchange=e=>{for(const f of e.target.files)addR(f,rl)};
+}
+function addR(f,list){
+  const li=document.createElement('li');
+  li.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(155,209,255,.1);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);color:var(--dim);font-size:13px';
+  li.innerHTML=`<span>${f.name} <span style="font-family:'Orbitron';font-size:10px;color:var(--accent);letter-spacing:2px;margin-left:6px">${Math.ceil(f.size/1024)} KB</span></span><button class="btn">RUN</button>`;
+  li.querySelector('button').onclick=()=>simRun(f.name);
+  list.appendChild(li);Audio.confirm();
+}
+function simRun(name){
+  const scr=document.getElementById('emu');if(!scr)return;Audio.boom();
+  const lines=['ERA II SLIM BOOT V1.0','CPU 3-core 3.2 GHz · RAM 512 MB',`Title: ${name}`,'Loading...','','NO REAL EMULATION — simulated boot screen only.','Press ESC to return.'];
+  scr.innerHTML=`<pre style="margin:0;font-family:'Orbitron',monospace;line-height:1.7;color:var(--accent)"></pre>`;
+  const pre=scr.querySelector('pre');let i=0;(function s(){if(i>=lines.length)return;pre.textContent+=lines[i]+'\n';i++;setTimeout(s,300)})();
+}
+window.openRom=openRom;window.simRun=simRun;
+function app(id){Audio.select();const payload={
+  store:{t:'STORE',b:`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">${['ARCADE SAMPLER','AVATAR HAT','MIC64 THEME','INDIE PICK'].map(n=>`<div style="background:rgba(155,209,255,.05);border:1px solid rgba(155,209,255,.15);border-radius:10px;padding:10px"><b style="color:var(--accent);font-family:'Orbitron';letter-spacing:2px;font-size:12px">${n}</b><div style="color:var(--dim);font-size:12px;margin:4px 0">Free (simulated)</div><button class="btn">GET</button></div>`).join('')}</div>`},
+  social:{t:'FRIENDS',b:`<ul style="list-style:none;padding:0;margin:0">${['SPARTAN_117 — Online','GEARSFAN — Away','BR0WNEY3S — Offline'].map(l=>`<li style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid rgba(155,209,255,.1);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);color:var(--fg);font-size:13px"><span>${l}</span><button class="btn">MSG</button></li>`).join('')}</ul>`},
+  media:{t:'MEDIA',b:`<p style="color:var(--dim)">Open a local audio/video file.</p><input type="file" id="mf" accept="video/*,audio/*"><div id="mv" style="margin-top:12px"></div>`},
+  kinect:{t:'MOTION',b:`<p style="color:var(--dim)">Gesture-input simulator. No camera is used.</p><div style="padding:16px;border:1px dashed rgba(155,209,255,.3);border-radius:10px;color:var(--dim);text-align:center">Wave your cursor around below.</div><canvas id="kc" width="400" height="180" style="width:100%;margin-top:10px;background:#040708;border-radius:8px"></canvas>`},
+  settings:{t:'SETTINGS',b:`<div style="display:grid;gap:10px"><label style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px">Volume<input type="range" min="0" max="100" value="70" id="s-vol" style="width:60%"></label><label style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px">UI sfx<input type="checkbox" id="s-sfx" checked></label><div style="color:var(--dim);font-size:13px">Build: <b style="color:var(--fg)">Mic64 · Era II Slim · 1.0</b></div></div>`}
+};
+const p=payload[id]||{t:id,b:''};openModal(p.t,p.b);
+if(id==='media'){document.getElementById('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);document.getElementById('mv').innerHTML=f.type.startsWith('video')?`<video src="${u}" controls style="width:100%;border-radius:8px;background:#000"></video>`:`<audio src="${u}" controls style="width:100%"></audio>`}}
+if(id==='kinect'){const cv=document.getElementById('kc'),cx=cv.getContext('2d');let pts=[];window.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();pts.push({x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height,t:Date.now()});if(pts.length>50)pts.shift()});(function draw(){cx.fillStyle='rgba(4,7,8,.4)';cx.fillRect(0,0,cv.width,cv.height);cx.strokeStyle='rgba(155,209,255,.8)';cx.lineWidth=2;cx.beginPath();pts.forEach((p,i)=>{i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y)});cx.stroke();requestAnimationFrame(draw)})()}
+if(id==='settings'){document.getElementById('s-vol').oninput=e=>Audio.setVol(e.target.value/100);document.getElementById('s-sfx').onchange=e=>Audio.setEnabled(e.target.checked)}
+}
+window.app=app;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('modal');if(!m.classList.contains('hidden'))close_();else window.location.href='../index.html'}});
+</script>
+</body>
+</html>

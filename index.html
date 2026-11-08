@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Mic64 — Console Boot Picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/boot.css">
+</head>
+<body class="booting">
+
+<canvas id="field" aria-hidden="true"></canvas>
+
+<div id="pre-boot" class="pre-boot" aria-hidden="true">
+  <div class="pb-ring"></div>
+  <div class="pb-ring r2"></div>
+  <div class="pb-core"></div>
+  <div class="pb-name">MIC64</div>
+  <div class="pb-sub">A HOMAGE &middot; INSPIRED BY &middot; NOT AFFILIATED</div>
+</div>
+
+<main id="picker" class="picker hidden" aria-hidden="true">
+  <header class="picker-top">
+    <div class="brand">
+      <svg viewBox="0 0 80 80" width="42" height="42" aria-hidden="true">
+        <defs>
+          <radialGradient id="brandGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#9eff00"/>
+            <stop offset="55%" stop-color="#3fa600"/>
+            <stop offset="100%" stop-color="#0a2000"/>
+          </radialGradient>
+        </defs>
+        <circle cx="40" cy="40" r="36" fill="url(#brandGrad)"/>
+        <path d="M18 56c4-10 10-18 22-18s18 8 22 18" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M18 24c4 10 10 18 22 18s18-8 22-18" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>MIC64</h1>
+        <div class="tagline">SELECT YOUR ERA</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="chip" id="rescan" title="Re-benchmark your hardware">
+        <span class="chip-dot"></span> HARDWARE READY
+      </button>
+      <button class="chip" id="open-settings" title="Settings &amp; export">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.11-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        SETTINGS
+      </button>
+    </div>
+  </header>
+
+  <section class="specs-strip" aria-label="Detected hardware">
+    <div class="spec"><span>CORES</span><b id="spec-cores">—</b></div>
+    <div class="spec"><span>MEMORY</span><b id="spec-mem">—</b></div>
+    <div class="spec"><span>GPU</span><b id="spec-gpu">—</b></div>
+    <div class="spec"><span>WEBGL</span><b id="spec-webgl">—</b></div>
+    <div class="spec"><span>BENCH</span><b id="spec-bench">—</b></div>
+  </section>
+
+  <div class="rail-wrap">
+    <button class="rail-nav prev" aria-label="Previous">&#10094;</button>
+    <div class="rail" id="rail"></div>
+    <button class="rail-nav next" aria-label="Next">&#10095;</button>
+  </div>
+
+  <footer class="picker-foot">
+    <div id="desc" class="desc">
+      <h2 id="desc-name">—</h2>
+      <p id="desc-copy">Select a console with the arrow keys. Press <kbd>Enter</kbd> to power on.</p>
+      <div class="verdict-row">
+        <div class="verdict-chip" id="ver-ui" title="Can your browser render the dashboard smoothly?">UI <b>?</b></div>
+        <div class="verdict-chip" id="ver-apps" title="Can it handle in-dash apps (media, store)?">APPS <b>?</b></div>
+        <div class="verdict-chip" id="ver-emu" title="Is there enough headroom to run ROM simulation?">EMU <b>?</b></div>
+      </div>
+    </div>
+    <button class="power" id="power" disabled>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>
+      </svg>
+      <span>POWER ON</span>
+    </button>
+  </footer>
+</main>
+
+<div id="settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="st-title">
+  <div class="modal-card">
+    <header>
+      <h3 id="st-title">SETTINGS &amp; EXPORT</h3>
+      <button class="close" data-close>&times;</button>
+    </header>
+    <div class="st-body">
+      <section>
+        <h4>Export a console</h4>
+        <p>Save a single standalone <code>.html</code> file for one console. Open it on its own; no server needed.</p>
+        <div class="export-grid" id="export-grid"></div>
+      </section>
+      <section>
+        <h4>Audio</h4>
+        <label class="row"><input type="checkbox" id="opt-audio" checked> Enable UI sound effects (procedurally generated)</label>
+        <label class="row"><input type="range" id="opt-vol" min="0" max="100" value="70"> Volume</label>
+      </section>
+      <section>
+        <h4>About</h4>
+        <p class="muted">Mic64 is an original fan homage built in plain HTML/CSS/JS. No Microsoft code, firmware, games, or audio is included. "Xbox" is a trademark of its respective owner.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="launching" class="launching hidden" aria-hidden="true">
+  <div class="launch-ring"></div>
+  <div class="launch-ring r2"></div>
+  <div class="launch-ring r3"></div>
+  <div class="launch-msg">INITIALIZING</div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/hardware.js"></script>
+<script src="js/consoles.js"></script>
+<script src="js/export.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

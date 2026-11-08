@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Mic64 — Era IV Compact</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#eef9f3;--dim:#8fa89a;--accent:#4de0a2;--accent2:#9eff7a;--bg:#060a08}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:'Rajdhani',sans-serif;color:var(--fg);background:#000}
+.app{position:fixed;inset:0;background:radial-gradient(1000px 600px at 50% 10%,#0e2218 0%,#050908 55%,#000)}
+#boot{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#000}
+.cube-s{position:relative;width:160px;height:160px;perspective:900px;transform-style:preserve-3d}
+.lyr{position:absolute;inset:0;border:2px solid rgba(77,224,162,.5);border-radius:10px;opacity:0;animation:la 2s ease forwards}
+.lyr.l1{transform:translateZ(-60px);animation-delay:.1s}
+.lyr.l2{transform:translateZ(-20px);animation-delay:.3s}
+.lyr.l3{transform:translateZ(20px);animation-delay:.5s;border-color:var(--accent)}
+@keyframes la{0%{opacity:0;transform:translateZ(var(--z,0px)) rotateX(50deg) scale(.5)}60%{opacity:1}100%{opacity:1}}
+.cor{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px;background:radial-gradient(circle at 30% 30%,#d0ffd6,#4de0a2 40%,#126b3a 100%);border-radius:50%;box-shadow:0 0 50px rgba(77,224,162,.6);opacity:0;animation:ci .8s 1.3s forwards}
+@keyframes ci{to{opacity:1;transform:scale(1.1)}}
+.wm{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font-family:'Orbitron';font-weight:900;letter-spacing:12px;font-size:28px;color:var(--accent);text-shadow:0 0 20px rgba(77,224,162,.5);opacity:0;animation:fi 1s 1.8s forwards}
+.sub{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);letter-spacing:6px;font-size:10px;color:var(--dim);opacity:0;animation:fi 1s 2.1s forwards}
+@keyframes fi{to{opacity:1}}
+#dash{position:absolute;inset:0;padding:20px 28px;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;opacity:0;pointer-events:none;transition:opacity .9s}
+#dash.on{opacity:1;pointer-events:auto}
+.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px}
+.back{background:transparent;color:var(--fg);border:1px solid rgba(77,224,162,.3);border-radius:999px;padding:8px 14px;font-family:'Orbitron';letter-spacing:2px;font-size:11px;cursor:pointer}
+.back:hover{color:var(--accent);border-color:var(--accent)}
+.search{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1px solid rgba(77,224,162,.15);border-radius:999px;padding:5px 12px;max-width:300px}
+.search input{background:transparent;border:0;color:var(--fg);outline:none;flex:1;font:inherit;font-size:13px}
+.r{color:var(--dim);font-family:'Orbitron';letter-spacing:2px;font-size:11px;display:flex;gap:10px;align-items:center}
+.ribbon{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.ribbon::-webkit-scrollbar{display:none}
+.rb{padding:7px 12px;font-family:'Orbitron';letter-spacing:3px;font-size:11px;color:var(--dim);border-radius:999px;border:1px solid rgba(77,224,162,.1);cursor:pointer;white-space:nowrap}
+.rb.active,.rb:hover{color:var(--accent);border-color:var(--accent);background:rgba(77,224,162,.05)}
+.body{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;min-height:0;overflow:hidden}
+.hero{position:relative;background:linear-gradient(135deg,#0e3023,#051a10);border:1px solid rgba(77,224,162,.15);border-radius:12px;padding:18px;overflow:hidden}
+.hero h1{font-family:'Orbitron';letter-spacing:5px;font-size:22px;margin:0;color:var(--accent);text-shadow:0 0 20px rgba(77,224,162,.4)}
+.hero p{color:var(--dim);margin:6px 0 10px;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;font-family:'Orbitron';letter-spacing:2px;font-size:10px;border-radius:4px;background:rgba(77,224,162,.15);color:var(--accent);margin-left:6px;border:1px solid rgba(77,224,162,.3)}
+.btn{background:var(--accent);color:#052015;border:0;padding:8px 14px;border-radius:999px;font-family:'Orbitron';letter-spacing:2px;font-weight:700;font-size:10px;cursor:pointer;box-shadow:0 0 16px rgba(77,224,162,.3)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid rgba(77,224,162,.3);box-shadow:none}
+.btn:hover{transform:translateY(-1px)}
+.qr{background:rgba(10,20,15,.7);border:1px solid rgba(77,224,162,.15);border-radius:12px;padding:12px;display:grid;grid-template-rows:auto 1fr;gap:8px;overflow:hidden}
+.qr h3{margin:0;font-family:'Orbitron';letter-spacing:3px;font-size:11px;color:var(--accent)}
+.qr ul{list-style:none;padding:0;margin:0;overflow:auto}
+.qr li{padding:8px 10px;border:1px solid rgba(77,224,162,.08);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);font-size:12px;cursor:pointer;display:flex;justify-content:space-between}
+.qr li:hover{border-color:var(--accent);color:var(--accent)}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.tile{background:linear-gradient(180deg,#0f2619,#060f0a);border:1px solid rgba(77,224,162,.15);border-radius:10px;padding:10px;height:150px;display:grid;grid-template-rows:1fr auto;cursor:pointer;transition:all .2s;overflow:hidden}
+.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.tile .art{background:linear-gradient(135deg,rgba(77,224,162,.3),transparent 60%),#07170f;border-radius:8px;display:grid;place-items:center;font-family:'Orbitron';letter-spacing:3px;color:var(--accent);font-size:13px}
+.tile .nm{font-family:'Orbitron';font-size:10px;letter-spacing:2px;margin-top:4px}
+.foot{display:flex;justify-content:space-between;color:var(--dim);font-family:'Orbitron';letter-spacing:3px;font-size:10px;padding:4px 0;border-top:1px solid rgba(77,224,162,.08)}
+.dock{display:flex;justify-content:center;gap:8px;color:var(--dim);font-family:'Orbitron';letter-spacing:3px;font-size:10px;padding-top:4px;border-top:1px solid rgba(77,224,162,.08)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;backdrop-filter:blur(8px);z-index:50}
+.modal.hidden{display:none}
+.mc{width:min(620px,94vw);max-height:84vh;overflow:auto;background:#0a1813;border:1px solid rgba(77,224,162,.2);border-radius:14px}
+.mc header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(77,224,162,.1)}
+.mc h3{margin:0;font-family:'Orbitron';letter-spacing:3px;font-size:13px;color:var(--accent)}
+.mc .b{padding:12px 16px}
+.close{background:transparent;border:0;color:var(--fg);font-size:20px;cursor:pointer}
+.rom-drop{padding:14px;text-align:center;cursor:pointer;border:1.5px dashed rgba(77,224,162,.35);border-radius:10px;color:var(--dim)}
+.rom-drop:hover,.rom-drop.hot{border-color:var(--accent);color:var(--accent);background:rgba(77,224,162,.05)}
+.emu{background:#000;border:1px solid rgba(77,224,162,.3);border-radius:10px;min-height:180px;display:grid;place-items:center;font-family:'Orbitron';color:var(--accent);padding:16px;margin-top:10px;text-align:center;position:relative;overflow:hidden}
+.emu::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(77,224,162,.04) 2px 3px);pointer-events:none}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);margin-right:6px}
+</style></head><body>
+<div class="app">
+<div id="boot"><div class="cube-s"><div class="lyr l1"></div><div class="lyr l2"></div><div class="lyr l3"></div><div class="cor"></div></div><div class="wm">MIC64</div><div class="sub">ERA IV &middot; COMPACT</div></div>
+<div id="dash">
+<header class="top">
+<button class="back" onclick="window.location.href='../index.html'">&larr; POWER OFF</button>
+<div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search" id="sq"/></div>
+<div class="r"><span><span class="live"></span>ONLINE</span><span id="clock">--:--</span></div>
+</header>
+<nav class="ribbon"><div class="rb active">HOME</div><div class="rb" onclick="openRom()">MY GAMES</div><div class="rb" onclick="app('store')">STORE</div><div class="rb" onclick="app('cloud')">CLOUD</div><div class="rb" onclick="app('social')">SOCIAL</div><div class="rb" onclick="app('settings')">SETTINGS</div></nav>
+<section class="body">
+<div class="hero"><h1>COMPACT POWER<span class="badge">1440p · 120fps</span></h1><p>Disc-less, speedy, tiny. Era IV in a smaller footprint — same dash, same library, less shelf space.</p><div style="display:flex;gap:8px"><button class="btn" onclick="openRom()">+ UPLOAD ROM</button><button class="btn ghost" onclick="app('cloud')">CLOUD SHELF</button></div></div>
+<div class="qr"><h3>QUICK RESUME</h3><ul>
+<li onclick="simRun('Demo Disc')"><span>DEMO DISC · level 2</span><span>▶</span></li>
+<li onclick="app('media')"><span>MEDIA PLAYER</span><span>→</span></li>
+<li onclick="app('store')"><span>STORE</span><span>→</span></li>
+</ul></div>
+</section>
+<section>
+<div class="foot"><span>JUMP BACK IN</span><span>SEE ALL</span></div>
+<div class="tiles">
+<div class="tile" onclick="simRun('Demo Disc')"><div class="art">DEMO</div><div class="nm">DEMO DISC</div></div>
+<div class="tile" onclick="app('cloud')"><div class="art">☁</div><div class="nm">CLOUD</div></div>
+<div class="tile" onclick="app('media')"><div class="art">MD</div><div class="nm">MEDIA</div></div>
+<div class="tile" onclick="app('store')"><div class="art">STR</div><div class="nm">STORE</div></div>
+<div class="tile" onclick="app('social')"><div class="art">SOC</div><div class="nm">FRIENDS</div></div>
+<div class="tile" onclick="app('settings')"><div class="art">SET</div><div class="nm">SETTINGS</div></div>
+</div>
+</section>
+<nav class="dock"><div>&larr; &rarr; TABS &middot; ENTER OPEN &middot; ESC BACK</div></nav>
+</div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)close_()"><div class="mc"><header><h3 id="m-t">—</h3><button class="close" onclick="close_()">&times;</button></header><div class="b" id="m-b"></div></div></div>
+</div>
+<script>
+const Audio=(function(){let c=null,m=null,en=true,v=.7;function i(){if(c)return;try{const C=window.AudioContext||window.webkitAudioContext;c=new C();m=c.createGain();m.gain.value=v;m.connect(c.destination)}catch(e){}}function u(){i();if(c&&c.state==='suspended')c.resume()}function tn(o){if(!en)return;i();if(!c)return;const t=c.currentTime,os=c.createOscillator();os.type=o.type||'sine';os.frequency.setValueAtTime(o.freq,t);if(o.slide)os.frequency.exponentialRampToValueAtTime(Math.max(1,o.freq+o.slide),t+o.dur);const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.peak||.25,t+.005);g.gain.linearRampToValueAtTime(0,t+o.dur+.05);os.connect(g);g.connect(m);os.start(t);os.stop(t+o.dur+.1)}window.addEventListener('pointerdown',u,{once:true});window.addEventListener('keydown',u,{once:true});return{hover:()=>tn({freq:900,dur:.03,peak:.05}),select:()=>{tn({freq:720,dur:.08,peak:.2,slide:380});setTimeout(()=>tn({freq:1200,dur:.1,peak:.16}),60)},back:()=>tn({type:'triangle',freq:520,dur:.09,peak:.2,slide:-220}),confirm:()=>{tn({freq:640,dur:.08,peak:.2});setTimeout(()=>tn({freq:960,dur:.1,peak:.2}),70);setTimeout(()=>tn({freq:1400,dur:.12,peak:.16}),140)},whoosh:()=>{i();if(!c)return;const t=c.currentTime;const buf=c.createBuffer(1,c.sampleRate*.9,c.sampleRate),d=buf.getChannelData(0);for(let k=0;k<d.length;k++){const p=k/d.length;d[k]=(Math.random()*2-1)*Math.pow(1-p,2)}const n=c.createBufferSource();n.buffer=buf;const bi=c.createBiquadFilter();bi.type='bandpass';bi.frequency.setValueAtTime(200,t);bi.frequency.exponentialRampToValueAtTime(2500,t+.9);bi.Q.value=2;const g=c.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.3,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+.9);n.connect(bi);bi.connect(g);g.connect(m);n.start(t)},setVol:x=>{v=x;if(m)m.gain.value=x},setEnabled:b=>{en=b}}})();
+document.querySelectorAll('.tile,.rb,.qr li').forEach(e=>e.addEventListener('mouseenter',()=>Audio.hover()));
+setTimeout(()=>Audio.whoosh(),500);
+setTimeout(()=>{const b=document.getElementById('boot');b.style.transition='opacity 1s';b.style.opacity='0';document.getElementById('dash').classList.add('on');Audio.confirm();setTimeout(()=>b.remove(),1000)},2700);
+function tc(){const d=new Date();document.getElementById('clock').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+setInterval(tc,1000);tc();
+function openModal(t,b){document.getElementById('m-t').textContent=t;document.getElementById('m-b').innerHTML=b;document.getElementById('modal').classList.remove('hidden');Audio.select()}
+function close_(){document.getElementById('modal').classList.add('hidden');Audio.back()}
+window.close_=close_;
+function openRom(){openModal('MY GAMES',`<p style="color:var(--dim);margin-top:0">Drop ROM files. Boot screen simulation only.</p><div class="rom-drop" id="rd"><input type="file" hidden id="ri" multiple><div><b>Drop files</b> or click</div></div><ul id="rl" style="list-style:none;padding:0;margin:12px 0 0"></ul><div class="emu" id="emu"><div><div style="font-size:18px;letter-spacing:5px">STANDBY</div><div style="color:var(--dim);font-size:11px;letter-spacing:2px;margin-top:6px">Upload a title to simulate its boot.</div></div></div>`);const rd=document.getElementById('rd'),ri=document.getElementById('ri'),rl=document.getElementById('rl');rd.onclick=()=>ri.click();rd.ondragover=e=>{e.preventDefault();rd.classList.add('hot')};rd.ondragleave=()=>rd.classList.remove('hot');rd.ondrop=e=>{e.preventDefault();rd.classList.remove('hot');for(const f of e.dataTransfer.files)addR(f,rl)};ri.onchange=e=>{for(const f of e.target.files)addR(f,rl)}}
+function addR(f,list){const li=document.createElement('li');li.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(77,224,162,.1);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);color:var(--dim);font-size:13px';li.innerHTML=`<span>${f.name} <span style="font-family:'Orbitron';font-size:10px;color:var(--accent);letter-spacing:2px;margin-left:6px">${Math.ceil(f.size/1024)} KB</span></span><button class="btn" style="padding:4px 10px;font-size:10px">RUN</button>`;li.querySelector('button').onclick=()=>simRun(f.name);list.appendChild(li);Audio.confirm()}
+function simRun(name){const scr=document.getElementById('emu');if(!scr){openRom();setTimeout(()=>simRun(name),100);return}Audio.whoosh();const lines=['ERA IV COMPACT BOOT V1.0','APU: 8c @ 3.6 GHz · 10 GB GDDR6',`Title: ${name}`,'Verifying signature... OK','Shader cache warm... OK','','NO REAL EMULATION — simulated boot screen only.','Press ESC to return.'];scr.innerHTML=`<pre style="margin:0;font-family:'Orbitron',monospace;line-height:1.7;color:var(--accent)"></pre>`;const pre=scr.querySelector('pre');let i=0;(function s(){if(i>=lines.length)return;pre.textContent+=lines[i]+'\n';i++;setTimeout(s,290)})()}
+window.openRom=openRom;window.simRun=simRun;
+function app(id){Audio.select();const payload={cloud:{t:'CLOUD GAMES',b:`<p style="color:var(--dim);margin-top:0">Simulated cloud library.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">${['OPEN WORLD RPG','RACING SIM','PUZZLE DAILY','ARENA SHOOTER','PLATFORMER','MUSIC MIXER'].map(n=>`<div style="background:rgba(0,0,0,.3);border:1px solid rgba(77,224,162,.15);border-radius:10px;padding:10px;color:var(--fg);font-family:'Orbitron';letter-spacing:2px;font-size:12px">${n}</div>`).join('')}</div>`},store:{t:'STORE',b:`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px">${['LAUNCH TITLE','FREE DEMO','DLC PACK','MIC64 BUNDLE','INDIE PICK'].map(n=>`<div style="background:rgba(77,224,162,.05);border:1px solid rgba(77,224,162,.15);border-radius:10px;padding:10px"><b style="color:var(--accent);font-family:'Orbitron';letter-spacing:2px;font-size:12px">${n}</b><div style="color:var(--dim);font-size:12px;margin:4px 0">Simulated</div><button class="btn" style="padding:4px 10px;font-size:10px">${n.includes('FREE')?'GET':'BUY'}</button></div>`).join('')}</div>`},social:{t:'FRIENDS',b:`<ul style="list-style:none;padding:0;margin:0">${['SPARTAN_117 — Online','FORGE_MASTER — Online','GEARSFAN — Away','BR0WNEY3S — Offline'].map(l=>`<li style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid rgba(77,224,162,.1);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);color:var(--fg);font-size:13px"><span>${l}</span><button class="btn" style="padding:4px 10px;font-size:10px">MSG</button></li>`).join('')}</ul>`},media:{t:'MEDIA',b:`<p style="color:var(--dim)">Pick a local audio/video file.</p><input type="file" id="mf" accept="video/*,audio/*"><div id="mv" style="margin-top:12px"></div>`},settings:{t:'SETTINGS',b:`<div style="display:grid;gap:10px"><label style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px">Volume<input type="range" min="0" max="100" value="70" id="s-vol" style="width:60%"></label><label style="display:flex;justify-content:space-between;color:var(--dim);font-size:13px">UI sfx<input type="checkbox" id="s-sfx" checked></label><div style="color:var(--dim);font-size:13px">Cores: <b style="color:var(--fg)">${navigator.hardwareConcurrency||'?'}</b></div><div style="color:var(--dim);font-size:13px">Build: <b style="color:var(--fg)">Mic64 · Era IV Compact · 1.0</b></div></div>`}};const p=payload[id]||{t:id,b:''};openModal(p.t,p.b);
+if(id==='media'){document.getElementById('mf').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);document.getElementById('mv').innerHTML=f.type.startsWith('video')?`<video src="${u}" controls style="width:100%;border-radius:8px;background:#000"></video>`:`<audio src="${u}" controls style="width:100%"></audio>`}}
+if(id==='settings'){document.getElementById('s-vol').oninput=e=>Audio.setVol(e.target.value/100);document.getElementById('s-sfx').onchange=e=>Audio.setEnabled(e.target.checked)}
+}
+window.app=app;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('modal');if(!m.classList.contains('hidden'))close_();else window.location.href='../index.html'}});
+</script></body></html>

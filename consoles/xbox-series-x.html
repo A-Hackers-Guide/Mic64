@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mic64 — Era IV Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fg: #f1fff0;
+  --dim: #8fa89a;
+  --accent: #9eff7a;
+  --accent2: #4de0a2;
+  --bg0: #050805;
+  --panel: rgba(12,20,16,.72);
+  --tile-br: rgba(158,255,122,.18);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; font-family: 'Rajdhani', sans-serif; color: var(--fg); background: #000; }
+.app {
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(1200px 700px at 20% 10%, #0f261a 0%, #060a07 55%, #000 100%);
+}
+
+/* Boot */
+#boot {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 10; background: #000;
+}
+.cube-stack { position: relative; width: 260px; height: 260px; perspective: 1400px; transform-style: preserve-3d; }
+.layer { position: absolute; inset: 0; border: 2px solid rgba(158,255,122,.4); border-radius: 12px; box-shadow: 0 0 40px rgba(158,255,122,.2); opacity: 0; animation: layerIn 2.6s ease forwards; }
+.layer.l1 { transform: translateZ(-80px) rotateX(10deg); animation-delay: .1s; }
+.layer.l2 { transform: translateZ(-40px) rotateX(10deg); animation-delay: .3s; }
+.layer.l3 { transform: translateZ(0)    rotateX(10deg); animation-delay: .5s; }
+.layer.l4 { transform: translateZ(40px) rotateX(10deg); animation-delay: .7s; border-color: var(--accent); }
+@keyframes layerIn {
+  0% { opacity: 0; transform: translateZ(var(--z,0px)) rotateX(60deg) scale(.6); }
+  50% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.core-xx {
+  position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px;
+  background: radial-gradient(circle at 30% 30%, #d8ffb6 0%, #9eff7a 25%, #3fa600 55%, #0a2000 100%);
+  border-radius: 50%;
+  box-shadow: 0 0 80px rgba(158,255,122,.7);
+  opacity: 0; animation: coreIn .8s ease 1.5s forwards;
+}
+@keyframes coreIn { to { opacity: 1; transform: scale(1.1); } }
+.wordmark { position: absolute; top: calc(50% + 180px); left: 50%; transform: translateX(-50%); font-family: 'Orbitron'; font-weight: 900; letter-spacing: 14px; font-size: 36px; color: var(--accent); text-shadow: 0 0 30px rgba(158,255,122,.6); opacity: 0; animation: wordIn 1s ease 2.2s forwards; }
+.sub { position: absolute; top: calc(50% + 230px); left: 50%; transform: translateX(-50%); letter-spacing: 8px; color: var(--dim); font-size: 10px; opacity: 0; animation: wordIn 1s ease 2.5s forwards; }
+@keyframes wordIn { to { opacity: 1; } }
+
+/* Dashboard */
+#dash {
+  position: absolute; inset: 0;
+  display: grid; grid-template-rows: auto 1fr auto;
+  padding: 24px 32px;
+  opacity: 0; pointer-events: none; transition: opacity .8s;
+}
+#dash.on { opacity: 1; pointer-events: auto; }
+
+.top {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(158,255,122,.1);
+}
+.back {
+  background: transparent; color: var(--fg); border: 1px solid rgba(158,255,122,.3); border-radius: 999px;
+  padding: 8px 14px; font-family: 'Orbitron'; letter-spacing: 2px; font-size: 11px; cursor: pointer;
+}
+.back:hover { color: var(--accent); border-color: var(--accent); }
+.search {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(158,255,122,.15); border-radius: 999px;
+  padding: 6px 14px; width: 340px; max-width: 50vw;
+}
+.search input { background: transparent; border: 0; color: var(--fg); outline: none; flex: 1; font-size: 13px; font-family: inherit; letter-spacing: 1px; }
+.right { display: flex; align-items: center; gap: 14px; color: var(--dim); font-family: 'Orbitron'; letter-spacing: 2px; font-size: 11px; }
+
+.hero {
+  display: grid; grid-template-columns: 2.1fr 1fr; gap: 16px;
+  padding: 18px 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.hero .featured {
+  position: relative; border-radius: 14px; overflow: hidden;
+  background:
+    linear-gradient(135deg, #15402a 0%, #0a1a10 60%, #000 100%);
+  border: 1px solid var(--tile-br);
+  padding: 22px 26px;
+  display: grid; grid-template-rows: 1fr auto;
+  min-height: 240px;
+}
+.hero .featured::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(600px 300px at 90% 120%, rgba(158,255,122,.25), transparent 60%),
+    radial-gradient(600px 300px at -10% -10%, rgba(77,224,162,.14), transparent 60%);
+  pointer-events: none;
+}
+.hero .featured h1 { position: relative; z-index: 1; font-family: 'Orbitron'; letter-spacing: 6px; font-size: 32px; margin: 0; color: var(--accent); text-shadow: 0 0 30px rgba(158,255,122,.4); }
+.hero .featured p { position: relative; z-index: 1; color: var(--dim); margin: 6px 0 0; max-width: 60%; }
+.hero .featured .cta { position: relative; z-index: 1; display: flex; gap: 10px; justify-self: start; }
+.cta .btn {
+  background: var(--accent); color: #042010; border: 0; padding: 10px 18px; border-radius: 999px;
+  font-family: 'Orbitron'; letter-spacing: 3px; font-weight: 700; font-size: 11px; cursor: pointer;
+  box-shadow: 0 0 20px rgba(158,255,122,.3);
+}
+.cta .btn.ghost { background: transparent; color: var(--fg); border: 1px solid rgba(158,255,122,.3); }
+.cta .btn:hover { transform: translateY(-1px); }
+.resume {
+  background: rgba(10,18,14,.7); border: 1px solid var(--tile-br); border-radius: 14px; padding: 14px;
+  display: grid; grid-template-rows: auto 1fr auto; gap: 8px;
+}
+.resume h3 { margin: 0; font-family: 'Orbitron'; letter-spacing: 3px; font-size: 12px; color: var(--accent); }
+.resume .r {
+  display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center;
+  background: rgba(0,0,0,.4); border: 1px solid rgba(158,255,122,.08); border-radius: 10px; padding: 8px; cursor: pointer;
+}
+.resume .r:hover { border-color: var(--accent); }
+.resume .r .cv { width: 56px; height: 56px; background: linear-gradient(135deg, #1a3b22, #0e1a12); border-radius: 8px; display: grid; place-items: center; font-family: 'Orbitron'; font-size: 10px; color: var(--accent); }
+.resume .r .m b { display: block; font-family: 'Orbitron'; letter-spacing: 2px; font-size: 12px; }
+.resume .r .m span { color: var(--dim); font-size: 12px; }
+
+.row {
+  display: grid; gap: 12px; padding: 10px 0 0;
+}
+.row .label {
+  display: flex; align-items: center; justify-content: space-between; color: var(--dim);
+  font-family: 'Orbitron'; letter-spacing: 3px; font-size: 11px;
+}
+.tiles {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 180px; gap: 12px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+  scrollbar-width: thin; scrollbar-color: rgba(158,255,122,.3) transparent;
+}
+.tile {
+  scroll-snap-align: start;
+  background: linear-gradient(180deg, #11231a, #06110b);
+  border: 1px solid var(--tile-br);
+  border-radius: 12px;
+  padding: 10px;
+  height: 180px;
+  display: grid; grid-template-rows: 1fr auto; gap: 6px;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.tile::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(240px 140px at 50% 120%, rgba(158,255,122,.28), transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.tile:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.4), 0 0 0 1px rgba(158,255,122,.35) inset; }
+.tile:hover::before { opacity: 1; }
+.tile .art {
+  background:
+    linear-gradient(135deg, rgba(158,255,122,.25), transparent 60%),
+    radial-gradient(100px 100px at 80% 20%, rgba(77,224,162,.2), transparent 60%),
+    #0b1a10;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-family: 'Orbitron'; letter-spacing: 3px; color: var(--accent);
+  font-size: 14px;
+  position: relative; z-index: 1;
+}
+.tile .nm { position: relative; z-index: 1; font-family: 'Orbitron'; font-size: 11px; letter-spacing: 2px; color: var(--fg); }
+.tile .sub2 { position: relative; z-index: 1; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+
+.dock {
+  display: flex; gap: 10px; justify-content: center;
+  padding: 10px;
+  border-top: 1px solid rgba(158,255,122,.1);
+  color: var(--dim); font-family: 'Orbitron'; letter-spacing: 3px; font-size: 11px;
+}
+.chip {
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid rgba(158,255,122,.2);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  transition: all .2s;
+}
+.chip:hover { color: var(--accent); border-color: var(--accent); }
+.chip.active { color: var(--accent); border-color: var(--accent); background: rgba(158,255,122,.08); }
+
+/* Modal */
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.75); display: grid; place-items: center; backdrop-filter: blur(8px); }
+.modal.hidden { display: none; }
+.modal-card { width: min(720px, 94vw); max-height: 86vh; overflow: auto; background: #0a1510; border: 1px solid var(--tile-br); border-radius: 16px; padding: 0 0 20px; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+.modal-card header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(158,255,122,.1); }
+.modal-card h3 { margin: 0; font-family: 'Orbitron'; letter-spacing: 3px; font-size: 14px; color: var(--accent); }
+.modal-card .b { padding: 14px 20px; }
+.close { background: transparent; border: 0; color: var(--fg); font-size: 20px; cursor: pointer; }
+.rom-drop {
+  padding: 18px; text-align: center; cursor: pointer;
+  border: 1.5px dashed rgba(158,255,122,.35);
+  border-radius: 10px;
+  color: var(--dim);
+}
+.rom-drop:hover, .rom-drop.hot { border-color: var(--accent); color: var(--accent); background: rgba(158,255,122,.05); }
+.emu-screen {
+  background: #000; border: 1px solid rgba(158,255,122,.3); border-radius: 10px;
+  min-height: 220px; display: grid; place-items: center;
+  font-family: 'Orbitron'; letter-spacing: 3px; color: var(--accent);
+  text-align: center; padding: 20px; margin-top: 12px;
+  position: relative; overflow: hidden;
+}
+.emu-screen::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(158,255,122,.04) 2px 3px); pointer-events: none; }
+.btn {
+  background: transparent; color: var(--fg); border: 1px solid rgba(158,255,122,.3);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer;
+  font-family: 'Orbitron'; font-size: 11px; letter-spacing: 2px;
+}
+.btn:hover { color: var(--accent); border-color: var(--accent); }
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 10px var(--accent2); margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<div id="boot">
+  <div class="cube-stack">
+    <div class="layer l1"></div>
+    <div class="layer l2"></div>
+    <div class="layer l3"></div>
+    <div class="layer l4"></div>
+    <div class="core-xx"></div>
+  </div>
+  <div class="wordmark">MIC64</div>
+  <div class="sub">ERA IV &middot; FLAGSHIP</div>
+</div>
+
+<div id="dash">
+  <header class="top">
+    <button class="back" onclick="window.location.href='../index.html'">&larr; POWER OFF</button>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="Search games, apps, settings" id="search-input"/>
+    </div>
+    <div class="right">
+      <span><span class="live-dot"></span>ONLINE</span>
+      <span id="clock">--:--</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="featured">
+      <div>
+        <h1>WELCOME TO MIC64</h1>
+        <p>An era-IV-style home screen. Pin your titles, pick up where you left off, drop in ROMs — we simulate the boot screen only, since real emulation isn't feasible in a browser.</p>
+      </div>
+      <div class="cta">
+        <button class="btn" onclick="openRom()">+ UPLOAD ROM</button>
+        <button class="btn ghost" onclick="openSettings()">SETTINGS</button>
+      </div>
+    </div>
+    <div class="resume">
+      <h3>QUICK RESUME</h3>
+      <div class="r" onclick="simRun('Demo Disc')"><div class="cv">DEMO</div><div class="m"><b>DEMO DISC</b><span>Resumed · level 2</span></div></div>
+      <div class="r" onclick="openApp('media')"><div class="cv">M</div><div class="m"><b>MEDIA PLAYER</b><span>Local files · simulated</span></div></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="label"><span>JUMP BACK IN</span><span>SEE ALL</span></div>
+    <div class="tiles" id="library-row">
+      <div class="tile" onclick="simRun('Demo Disc')">
+        <div class="art">DEMO<br>DISC</div>
+        <div class="nm">DEMO DISC</div>
+        <div class="sub2">Bundled · 14 min played</div>
+      </div>
+      <div class="tile" onclick="openApp('store')">
+        <div class="art">STR</div>
+        <div class="nm">STORE</div>
+        <div class="sub2">Browse · simulated</div>
+      </div>
+      <div class="tile" onclick="openApp('social')">
+        <div class="art">SOC</div>
+        <div class="nm">FRIENDS</div>
+        <div class="sub2">3 online</div>
+      </div>
+      <div class="tile" onclick="openApp('media')">
+        <div class="art">MD</div>
+        <div class="nm">MEDIA PLAYER</div>
+        <div class="sub2">Open local media</div>
+      </div>
+      <div class="tile" onclick="openApp('cloud')">
+        <div class="art">☁</div>
+        <div class="nm">CLOUD GAMES</div>
+        <div class="sub2">Simulated shelf</div>
+      </div>
+      <div class="tile" onclick="openApp('settings')">
+        <div class="art">SET</div>
+        <div class="nm">SETTINGS</div>
+        <div class="sub2">Volume · display · network</div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="dock">
+    <div class="chip active"><span class="live-dot"></span>HOME</div>
+    <div class="chip" onclick="openRom()">MY LIBRARY</div>
+    <div class="chip" onclick="openApp('store')">STORE</div>
+    <div class="chip" onclick="openApp('social')">SOCIAL</div>
+    <div class="chip" onclick="openApp('settings')">SETTINGS</div>
+  </nav>
+</div>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card">
+    <header>
+      <h3 id="m-title">—</h3>
+      <button class="close" onclick="closeModal()">&times;</button>
+    </header>
+    <div class="b" id="m-body"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// Audio (procedural, original)
+const Audio = (function () {
+  let ctx=null,m=null,en=true,vol=.7;
+  function i(){ if (ctx) return; try { const C=window.AudioContext||window.webkitAudioContext; ctx=new C(); m=ctx.createGain(); m.gain.value=vol; m.connect(ctx.destination); } catch(e){} }
+  function u(){ i(); if (ctx && ctx.state==='suspended') ctx.resume(); }
+  function tone(o){ if(!en)return; i(); if(!ctx)return; const t=ctx.currentTime, os=ctx.createOscillator(); os.type=o.type||'sine'; os.frequency.setValueAtTime(o.freq,t); if(o.slide) os.frequency.exponentialRampToValueAtTime(Math.max(1,o.freq+o.slide),t+o.dur); const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(o.peak||.25,t+.005); g.gain.linearRampToValueAtTime(0,t+o.dur+.05); os.connect(g); g.connect(m); os.start(t); os.stop(t+o.dur+.1); }
+  function hover(){ tone({freq:900,dur:.03,peak:.05}); }
+  function select(){ tone({type:'sine',freq:720,dur:.08,peak:.2,slide:380}); setTimeout(()=>tone({freq:1200,dur:.12,peak:.16}),60); }
+  function confirm(){ tone({freq:620,dur:.08,peak:.2}); setTimeout(()=>tone({freq:940,dur:.1,peak:.2}),70); setTimeout(()=>tone({freq:1400,dur:.14,peak:.18}),150); }
+  function back(){ tone({type:'triangle',freq:520,dur:.09,peak:.2,slide:-220}); }
+  function whoosh(){
+    i(); if (!ctx) return;
+    const t=ctx.currentTime;
+    const buf=ctx.createBuffer(1,ctx.sampleRate*1.2,ctx.sampleRate), d=buf.getChannelData(0);
+    for (let k=0;k<d.length;k++){ const p=k/d.length; d[k]=(Math.random()*2-1)*Math.pow(1-p,2); }
+    const n=ctx.createBufferSource(); n.buffer=buf;
+    const bi=ctx.createBiquadFilter(); bi.type='bandpass';
+    bi.frequency.setValueAtTime(200,t); bi.frequency.exponentialRampToValueAtTime(3000,t+1.2); bi.Q.value=2;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.001,t); g.gain.exponentialRampToValueAtTime(.3,t+.3); g.gain.exponentialRampToValueAtTime(.001,t+1.2);
+    n.connect(bi); bi.connect(g); g.connect(m); n.start(t);
+  }
+  function setVol(v){vol=v; if (m) m.gain.value=v;}
+  function setEnabled(b){en=b;}
+  window.addEventListener('pointerdown',u,{once:true});
+  window.addEventListener('keydown',u,{once:true});
+  return { hover,select,confirm,back,whoosh,setVol,setEnabled };
+})();
+
+// Boot sequence
+setTimeout(()=>Audio.whoosh(), 500);
+setTimeout(()=>{
+  const b = document.getElementById('boot');
+  b.style.transition='opacity 1s'; b.style.opacity='0';
+  document.getElementById('dash').classList.add('on');
+  Audio.confirm();
+  setTimeout(()=>b.remove(),1100);
+}, 3200);
+
+// Clock
+function tc(){ const d=new Date(); document.getElementById('clock').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+setInterval(tc,1000); tc();
+
+// ROM modal
+function openRom() {
+  Audio.select();
+  openModal('MY LIBRARY', `
+    <p style="color:var(--dim);margin-top:0">Drop in your own ROM files. No real emulation runs — we simulate a boot sequence. Your files never leave this page.</p>
+    <div class="rom-drop" id="rd">
+      <input type="file" hidden id="ri" multiple>
+      <div><b>Drop files here</b> or click to pick</div>
+    </div>
+    <ul id="rl" style="list-style:none;padding:0;margin:14px 0 0"></ul>
+    <div class="emu-screen" id="emu"><div><div style="font-size:22px;letter-spacing:6px">STANDBY</div><div style="font-size:11px;color:var(--dim);letter-spacing:2px;margin-top:8px">Select or upload a title to simulate its boot sequence.</div></div></div>
+  `);
+  const rd = document.getElementById('rd'), ri = document.getElementById('ri'), rl = document.getElementById('rl');
+  rd.onclick = () => ri.click();
+  rd.ondragover = e => { e.preventDefault(); rd.classList.add('hot'); };
+  rd.ondragleave = () => rd.classList.remove('hot');
+  rd.ondrop = e => { e.preventDefault(); rd.classList.remove('hot'); for (const f of e.dataTransfer.files) addRom(f, rl); };
+  ri.onchange = e => { for (const f of e.target.files) addRom(f, rl); };
+}
+function addRom(f, list) {
+  const li = document.createElement('li');
+  li.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid rgba(158,255,122,.1);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);color:var(--dim);font-size:13px';
+  li.innerHTML = `<span>${f.name} <span style="font-family:'Orbitron';font-size:10px;color:var(--accent);letter-spacing:2px;margin-left:6px">${Math.ceil(f.size/1024)} KB</span></span><button class="btn">RUN</button>`;
+  li.querySelector('button').onclick = () => simRun(f.name);
+  list.appendChild(li);
+  Audio.confirm();
+}
+function simRun(name) {
+  const scr = document.getElementById('emu') || (() => { openRom(); return document.getElementById('emu'); })();
+  if (!scr) return;
+  Audio.whoosh();
+  const lines = [
+    'ERA IV BOOT ROM V1.0',
+    'CPU: 8 cores @ 3.8 GHz · RAM: 16 GB GDDR6',
+    'GPU: 12 TFLOPS (simulated spec)',
+    `Title: ${name}`,
+    'Shader cache warm... OK',
+    'Loading assets...',
+    '',
+    'NO REAL EMULATION. Simulated boot screen only.',
+    'Press ESC to return to the picker.'
+  ];
+  scr.innerHTML = `<pre style="margin:0;font-family:'Orbitron',monospace;line-height:1.7;color:var(--accent)"></pre>`;
+  const pre = scr.querySelector('pre');
+  let i = 0;
+  (function step() { if (i >= lines.length) return; pre.textContent += lines[i] + '\n'; i++; setTimeout(step, 280); })();
+}
+window.simRun = simRun;
+
+function openSettings() { openApp('settings'); }
+
+function openApp(id) {
+  Audio.select();
+  const payload = {
+    media: {
+      t: 'MEDIA PLAYER',
+      b: `<p style="color:var(--dim)">Open a local audio or video file. Playback happens in your browser.</p>
+          <input type="file" id="mf" accept="video/*,audio/*" style="color:var(--dim)"/>
+          <div id="mv" style="margin-top:12px"></div>`
+    },
+    store: {
+      t: 'STORE',
+      b: `<p style="color:var(--dim)">Simulated storefront. Nothing is purchased.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+            ${['LAUNCH TITLE','FREE DEMO','CLOUD PASS','INDIE PICK','DLC PACK','AVATAR THEME'].map(n=>`
+              <div style="background:rgba(0,0,0,.3);border:1px solid rgba(158,255,122,.15);border-radius:10px;padding:10px">
+                <div style="font-family:'Orbitron';letter-spacing:2px;color:var(--accent);font-size:12px">${n}</div>
+                <div style="color:var(--dim);font-size:12px;margin:4px 0">${Math.floor(Math.random()*40)} GB</div>
+                <button class="btn">${n.includes('FREE')||n.includes('CLOUD')?'GET':'BUY'}</button>
+              </div>`).join('')}
+          </div>`
+    },
+    social: {
+      t: 'FRIENDS',
+      b: `<ul style="list-style:none;padding:0;margin:0">
+            ${['SPARTAN_117 — Online','FORGE_MASTER — Online','GEARSFAN — Away','BR0WNEY3S — Offline'].map(l=>`
+              <li style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid rgba(158,255,122,.1);border-radius:8px;margin-bottom:6px;background:rgba(0,0,0,.2);color:var(--fg);font-size:13px">
+                <span>${l}</span><button class="btn">MESSAGE</button>
+              </li>`).join('')}
+          </ul>`
+    },
+    cloud: {
+      t: 'CLOUD GAMES',
+      b: `<p style="color:var(--dim)">Simulated cloud shelf — in a real build this would stream titles from the server.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+            ${['OPEN WORLD RPG','RACING SIM','PUZZLE DAILY','ARENA SHOOTER','PLATFORMER','MUSIC MIXER'].map(n=>`<div style="background:rgba(0,0,0,.3);border:1px solid rgba(158,255,122,.15);border-radius:10px;padding:10px;color:var(--fg);font-family:'Orbitron';letter-spacing:2px;font-size:12px">${n}</div>`).join('')}
+          </div>`
+    },
+    settings: {
+      t: 'SETTINGS',
+      b: `<div style="display:grid;gap:10px">
+            <label style="display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:13px">Volume<input type="range" min="0" max="100" value="70" id="s-vol" style="width:60%"></label>
+            <label style="display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:13px">UI sound effects<input type="checkbox" id="s-sfx" checked></label>
+            <div style="color:var(--dim);font-size:13px">Cores: <b style="color:var(--fg)">${navigator.hardwareConcurrency||'?'}</b></div>
+            <div style="color:var(--dim);font-size:13px">Memory: <b style="color:var(--fg)">${navigator.deviceMemory||'?'} GB</b></div>
+            <div style="color:var(--dim);font-size:13px">Build: <b style="color:var(--fg)">Mic64 · Era IV · 1.0</b></div>
+          </div>`
+    }
+  };
+  const p = payload[id] || { t: id, b: '' };
+  openModal(p.t, p.b);
+  if (id === 'media') {
+    const mf = document.getElementById('mf'); const mv = document.getElementById('mv');
+    mf.onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const url = URL.createObjectURL(f);
+      mv.innerHTML = f.type.startsWith('video') ?
+        `<video src="${url}" controls style="width:100%;border-radius:10px;background:#000"></video>` :
+        `<audio src="${url}" controls style="width:100%"></audio>`;
+    };
+  }
+  if (id === 'settings') {
+    document.getElementById('s-vol').oninput = e => Audio.setVol(e.target.value/100);
+    document.getElementById('s-sfx').onchange = e => Audio.setEnabled(e.target.checked);
+  }
+}
+window.openApp = openApp; window.openRom = openRom; window.openSettings = openSettings;
+
+function openModal(title, body) {
+  document.getElementById('m-title').textContent = title;
+  document.getElementById('m-body').innerHTML = body;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modal').classList.add('hidden'); Audio.back(); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const m = document.getElementById('modal');
+    if (!m.classList.contains('hidden')) closeModal();
+    else window.location.href = '../index.html';
+  }
+});
+</script>
+</body>
+</html>
